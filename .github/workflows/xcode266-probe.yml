@@ -1,0 +1,15 @@
+name: xcode266-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: check available xcode versions via xcodes
+        run: |
+          brew install xcodesorg/made/xcodes 2>&1 | tail -3
+          echo "=== 可安装的 26.x 版本 ==="
+          xcodes list 2>&1 | grep -E '^\s*26\.' | head -10 || xcodes list 2>&1 | head -20
+          echo "=== 是否已登录 Apple ID（xcodes 需要）==="
+          xcodes list 2>&1 | head -5
