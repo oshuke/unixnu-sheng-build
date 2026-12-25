@@ -1,0 +1,9 @@
+name: runner-probe-15
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - run: echo "PROBE15_OK $(uname -m) $(sw_vers -productVersion)"
