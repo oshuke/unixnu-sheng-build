@@ -36,7 +36,8 @@ for source in sources:
         elif v=='-Xclang' and args[i+1].startswith('-W'):i+=1
         elif not v.startswith('-W'):cc.append(v)
         i+=1
-    cc+=['-Wall','-Wextra','-Werror','-Wno-unused-parameter','-Wno-unnecessary-virtual-specifier','-Wno-c99-designator',
+    # UNIXNU_STRIP_UNKNOWN_WARNINGS: Xcode 26.3 clang rejects these -Wno-* options
+    cc+=['-Wall','-Wextra','-Werror','-Wno-unused-parameter','-Wno-c99-designator',
          '-Wno-reorder-init-list','-Wno-deprecated-enum-enum-conversion']
     for d in (source.parent,root/'package',root/'drivers/Ath12kWifi/include',root/'drivers/QcaBluetooth/include',
               root.parent/'UniXNU/drivers/QcomGeniSpi',root/'drivers/ShengNovatekTouch',

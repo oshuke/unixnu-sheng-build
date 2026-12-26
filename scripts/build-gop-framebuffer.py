@@ -88,7 +88,8 @@ while i<len(args):
     elif v=='-Xclang' and args[i+1].startswith('-W'):i+=1
     elif not v.startswith('-W'):cmd.append(v)
     i+=1
-cmd+=['-Wall','-Wextra','-Werror','-Wno-unused-parameter','-Wno-unnecessary-virtual-specifier',
+# UNIXNU_STRIP_UNKNOWN_WARNINGS: Xcode 26.3 clang rejects these -Wno-* options
+cmd+=['-Wall','-Wextra','-Werror','-Wno-unused-parameter',
       '-Wno-c99-designator','-Wno-reorder-init-list','-Wno-deprecated-enum-enum-conversion','-I',str(ROOT/'.cache/xnu-work/osfmk')]
 run(cmd,cwd=r['directory'])
 archive=OUT/'libGopFramebuffer.late.a';archive.unlink(missing_ok=True)
