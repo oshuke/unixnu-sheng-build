@@ -276,6 +276,39 @@ jobs:
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
 
+      - name: patch XNU build for Xcode 26.3 (armv8.2 LLSC workaround)
+        working-directory: UniXNU
+        run: |
+          # XNU 在 sched_clutch.c 里断言 os_atomic_rmw_loop 必须走 CAS 实现。
+          # 该断言由 OS_ATOMIC_USE_LLSC 控制：只有 __arm64__ 且 __ARM_ARCH_8_2__
+          # 同时定义时才为 0。Xcode 26.3 的 clang 不定义 __ARM_ARCH_8_2__，
+          # 于是走 LL/SC 分支并触发 #error。这里显式声明 ARMv8.2。
+          set -e
+          TARGET=scripts/build-xnu-4k-baseline.sh
+          test -f "$TARGET" || { echo "::error::$TARGET not found"; exit 1; }
+          if grep -q 'UNIXNU_FORCE_ARMV8_2' "$TARGET"; then
+            echo "already patched"; exit 0
+          fi
+          python3 - "$TARGET" <<'PY'
+import sys
+path = sys.argv[1]
+lines = open(path, encoding='utf-8').read().split('
+')
+out, done = [], False
+for line in lines:
+    out.append(line)
+    if not done and line.startswith('EXTRA_CFLAGS=${XNU_EXTRA_CFLAGS:-'):
+        out.append('# UNIXNU_FORCE_ARMV8_2: Xcode 26.3 clang omits __ARM_ARCH_8_2__')
+        out.append('EXTRA_CFLAGS="$EXTRA_CFLAGS -D__ARM_ARCH_8_2__=1"')
+        done = True
+if not done:
+    raise SystemExit('EXTRA_CFLAGS base line not found')
+open(path, 'w', encoding='utf-8').write('
+'.join(out))
+print('patched')
+PY
+          echo "--- patched region ---"
+          grep -n -A2 'UNIXNU_FORCE_ARMV8_2' "$TARGET"
       - name: package
         working-directory: device
         env:
