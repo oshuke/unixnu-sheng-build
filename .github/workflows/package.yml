@@ -284,6 +284,10 @@ jobs:
         working-directory: device
         run: python3 scripts/strip-unknown-warnings.py ../UniXNU/scripts
 
+      - name: make XNU bootstrap link advisory
+        working-directory: device
+        run: python3 scripts/patch-xnu-bootstrap-link.py ../UniXNU/scripts/build-xnu-4k-baseline.sh
+
       - name: package
         working-directory: device
         env:
