@@ -280,6 +280,10 @@ jobs:
         working-directory: device
         run: python3 scripts/patch-xnu-armv82.py ../UniXNU/scripts/build-xnu-4k-baseline.sh
 
+      - name: strip unknown warning flags for Xcode 26.3
+        working-directory: device
+        run: python3 scripts/strip-unknown-warnings.py ../UniXNU/scripts
+
       - name: package
         working-directory: device
         env:
